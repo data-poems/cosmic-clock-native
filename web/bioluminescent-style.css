@@ -1120,3 +1120,57 @@ select:focus-visible,
     .date-display { font-size: 16px; }
     .time-display { top: 12px; left: 12px; right: 12px; }
 }
+
+/* ---- Ring guide overlay (first-run onboarding + reopenable reference) ----
+   Theme-neutral dark glass so it reads on every theme. Built by the inline
+   script from the rings array, so the colour dots match the active theme. */
+.guide-overlay {
+    position: fixed; inset: 0; z-index: 500;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    background: rgba(2, 6, 18, 0.72);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    opacity: 0; transition: opacity 0.3s ease;
+}
+.guide-overlay.visible { opacity: 1; }
+.guide-overlay[hidden] { display: none; }
+.guide-card {
+    position: relative;
+    width: min(440px, 100%);
+    max-height: min(82vh, 660px);
+    overflow-y: auto;
+    background: rgba(10, 16, 30, 0.97);
+    border: 1px solid rgba(120, 180, 230, 0.22);
+    border-radius: 16px;
+    box-shadow: 0 20px 70px rgba(0, 0, 0, 0.55);
+    padding: 28px 26px 22px;
+    color: #e8f0fb;
+    font-family: 'Montserrat', system-ui, sans-serif;
+}
+.guide-close {
+    position: absolute; top: 12px; right: 14px;
+    width: 40px; height: 40px;
+    background: none; border: none; color: #8fa6c4;
+    font-size: 26px; line-height: 1; cursor: pointer;
+}
+.guide-close:hover { color: #e8f0fb; }
+.guide-title { font-family: 'Tenor Sans', system-ui, serif; font-weight: 400; font-size: 26px; letter-spacing: 0.5px; margin: 0 0 10px; }
+.guide-intro { font-size: 13px; line-height: 1.55; color: #aebfd6; margin: 0 0 18px; }
+.guide-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.guide-list li { display: flex; gap: 11px; align-items: flex-start; }
+.guide-dot { flex: 0 0 11px; width: 11px; height: 11px; border-radius: 50%; margin-top: 4px; box-shadow: 0 0 6px rgba(255,255,255,0.18); }
+.guide-text { display: flex; flex-direction: column; gap: 2px; }
+.guide-name { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: #cdd9ec; font-weight: 600; }
+.guide-desc { font-size: 12px; line-height: 1.45; color: #93a6c2; }
+.guide-foot {
+    display: flex; gap: 18px; justify-content: center;
+    margin-top: 20px; padding-top: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 11px; letter-spacing: 0.5px;
+}
+.guide-foot a { color: #8fb6e6; text-decoration: none; }
+.guide-foot a:hover { color: #cfe2ff; }
+@media (max-width: 480px) {
+    .guide-card { padding: 24px 20px 18px; border-radius: 14px; }
+    .guide-title { font-size: 23px; }
+}

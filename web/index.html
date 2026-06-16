@@ -70,12 +70,16 @@
     </div>
 
     <a href="#" class="info-icon" id="infoIcon" aria-label="About Cosmic Clock"><svg width="14" height="14" viewBox="0 0 192 512" fill="currentColor" aria-hidden="true"><path d="M48 80a48 48 0 1 1 96 0A48 48 0 1 1 48 80zM0 224c0-17.7 14.3-32 32-32h64c17.7 0 32 14.3 32 32v224h32c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32h32V256H32c-17.7 0-32-14.3-32-32z"/></svg></a>
-    <div class="info-popup" id="infoPopup">
-        <div class="info-popup-title">Cosmic Oracle</div>
-        <a href="https://lukesteuber.com" target="_blank" rel="noopener noreferrer">lukesteuber.com</a>
-        <a href="https://dr.eamer.dev" target="_blank" rel="noopener noreferrer">dr.eamer.dev</a>
-        <div style="margin-top: 12px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.1); font-size: 10px;">
-            Mode: Gyro-Synchronized<br>Epoch: 2026<br>Loc: Global Constant
+    <div class="guide-overlay" id="ringGuide" hidden>
+        <div class="guide-card" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+            <button class="guide-close" id="guideClose" aria-label="Close guide">&times;</button>
+            <h2 class="guide-title" id="guideTitle">Cosmic Clock</h2>
+            <p class="guide-intro">Concentric rings show time at every scale, read from the center outward. Tap any ring to inspect it. Pinch to zoom.</p>
+            <ul class="guide-list" id="guideList"><!-- built from the rings, theme-aware --></ul>
+            <div class="guide-foot">
+                <a href="https://lukesteuber.com" target="_blank" rel="noopener noreferrer">lukesteuber.com</a>
+                <a href="https://dr.eamer.dev" target="_blank" rel="noopener noreferrer">dr.eamer.dev</a>
+            </div>
         </div>
     </div>
 
@@ -1204,19 +1208,29 @@
                 const screenAngle = Math.atan2(dy, dx) + HALF_PI;
                 let normScreenAngle = screenAngle < 0 ? screenAngle + TAU : screenAngle;
                 hoveredRingId = null; hoveredSegmentIdx = null;
+                // Pick the CLOSEST ring within tolerance. The rings are densely
+                // spaced, so first/last-match-wins biased every tap outward and
+                // made inner rings hard to hit on touch. Nearest-edge is correct.
+                let best = null, bestDelta = Infinity;
                 rings.forEach(ring => {
                     const r = ring.r * maxR;
-                    if (Math.abs(dist - r) < ring.w + 10) {
-                        hoveredRingId = ring.id;
-                        const rv = getRingValue(ring, now, minProgress, hrProgress, yearProgress, dayOfYear);
-                        let rot = ring.static ? 0 : -rv * TAU;
-                        let dataA = normScreenAngle - rot;
-                        while (dataA < 0) dataA += TAU; while (dataA > TAU) dataA -= TAU;
-                        hoveredSegmentIdx = Math.floor((dataA / (TAU)) * ring.divisions);
-                        showTooltipContent(ring, hoveredSegmentIdx, interactionPos.x, interactionPos.y, dataA);
-                    }
+                    const tol = ring.w / 2 + (isMobile ? 14 : 8);
+                    const delta = Math.abs(dist - r);
+                    if (delta > tol || delta >= bestDelta) return;
+                    const rv = getRingValue(ring, now, minProgress, hrProgress, yearProgress, dayOfYear);
+                    const rot = ring.static ? 0 : -rv * TAU;
+                    let dataA = normScreenAngle - rot;
+                    while (dataA < 0) dataA += TAU; while (dataA > TAU) dataA -= TAU;
+                    best = { ring, dataA, segIdx: Math.floor((dataA / TAU) * ring.divisions) };
+                    bestDelta = delta;
                 });
-                if (!hoveredRingId) hideTooltip();
+                if (best) {
+                    hoveredRingId = best.ring.id;
+                    hoveredSegmentIdx = best.segIdx;
+                    showTooltipContent(best.ring, best.segIdx, interactionPos.x, interactionPos.y, best.dataA);
+                } else {
+                    hideTooltip();
+                }
             }
             requestAnimationFrame(draw);
         }
@@ -1267,15 +1281,75 @@
         // === EVENT LISTENERS ===
         canvas.addEventListener('mousemove', setPos);
         canvas.addEventListener('touchstart', e => setPos(e));
-        canvas.addEventListener('touchmove', e => { e.preventDefault(); setPos(e); }, {passive: false});
-        canvas.addEventListener('touchend', hideTooltip);
+        canvas.addEventListener('touchmove', e => {
+            // Two or more fingers = a pinch: let the browser zoom natively.
+            if (e.touches.length >= 2) return;
+            e.preventDefault();
+            setPos(e);
+        }, {passive: false});
+        canvas.addEventListener('touchend', () => {
+            // Tap-to-inspect: a tap on a ring keeps its tooltip; an empty tap clears it.
+            if (!hoveredRingId) hideTooltip();
+        });
         canvas.addEventListener('mouseleave', hideTooltip);
         requestAnimationFrame(draw);
 
+        // ---- Ring guide overlay (first-run onboarding + reopenable reference) ----
+        const RING_INFO = {
+            min:      'The current minute within the hour',
+            hr:       'The hour of the day',
+            wday:     'The day of the week, Sunday to Saturday',
+            day:      'The day of the month',
+            month:    'The twelve months, with today marked',
+            week:     'The week of the year, 1 to 52',
+            lunar:    'The lunar phase, new moon to full',
+            seasons:  'Spring, summer, autumn and winter',
+            zodiac:   'The twelve zodiac signs',
+            events:   '2026 milestones, from eclipses to holidays',
+            showers:  'Major meteor showers and their peaks',
+            daylight: 'Daylight hours across the year',
+            planets:  'The naked-eye planets, Mercury to Saturn',
+        };
+        const ringGuide = document.getElementById('ringGuide');
+        function buildRingGuide() {
+            const list = document.getElementById('guideList');
+            if (!list) return;
+            const theme = getThemeConfig();
+            list.innerHTML = rings.map(ring => {
+                const color = getRingColor(ring, theme);
+                const name = (ring.id || '').toUpperCase();
+                const desc = RING_INFO[ring.id] || '';
+                return '<li><span class="guide-dot" style="background:' + color + '"></span>' +
+                       '<span class="guide-text"><span class="guide-name">' + name + '</span>' +
+                       '<span class="guide-desc">' + desc + '</span></span></li>';
+            }).join('');
+        }
+        function openGuide() {
+            if (!ringGuide) return;
+            buildRingGuide();
+            ringGuide.hidden = false;
+            requestAnimationFrame(() => ringGuide.classList.add('visible'));
+        }
+        function closeGuide() {
+            if (!ringGuide) return;
+            ringGuide.classList.remove('visible');
+            setTimeout(() => { ringGuide.hidden = true; }, 300);
+        }
+
         const infoIcon = document.getElementById('infoIcon');
-        const infoPopup = document.getElementById('infoPopup');
-        infoIcon.addEventListener('click', (e) => { e.preventDefault(); infoPopup.classList.toggle('visible'); });
-        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { infoPopup.classList.remove('visible'); hideTooltip(); } });
+        infoIcon.addEventListener('click', (e) => { e.preventDefault(); openGuide(); });
+        const guideCloseBtn = document.getElementById('guideClose');
+        if (guideCloseBtn) guideCloseBtn.addEventListener('click', closeGuide);
+        if (ringGuide) ringGuide.addEventListener('click', (e) => { if (e.target === ringGuide) closeGuide(); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeGuide(); hideTooltip(); } });
+
+        // First launch: open the guide once so the rings are explained up front.
+        try {
+            if (!localStorage.getItem('cosmic-clock:guide-seen-v1')) {
+                localStorage.setItem('cosmic-clock:guide-seen-v1', '1');
+                setTimeout(openGuide, 900);
+            }
+        } catch (e) { /* storage unavailable */ }
     </script>
 </body>
 </html>
