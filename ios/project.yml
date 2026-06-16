@@ -1,0 +1,91 @@
+name: CosmicClock
+options:
+  bundleIdPrefix: com.lukesteuber
+  deploymentTarget:
+    iOS: "16.0"
+  developmentLanguage: en
+  createIntermediateGroups: true
+  groupSortPosition: top
+  generateEmptyDirectories: true
+
+settings:
+  base:
+    DEVELOPMENT_TEAM: 596T7J7FB6
+    SWIFT_VERSION: "5.9"
+    ENABLE_BITCODE: NO
+    CODE_SIGN_STYLE: Automatic
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    SUPPORTED_PLATFORMS: "iphoneos iphonesimulator"
+    SUPPORTS_MACCATALYST: NO
+    SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+    # xcodegen rewrites the .xcodeproj on every regen, so Xcode-UI
+    # choices don't stick — declare the asset-symbol opt-out here.
+    ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOL_EXTENSIONS: NO
+    ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS: NO
+    ASSETCATALOG_COMPILER_GENERATE_OBJC_ASSET_SYMBOL_EXTENSIONS: NO
+
+targets:
+  CosmicClock:
+    type: application
+    platform: iOS
+    sources:
+      - path: CosmicClock
+      # Web asset pulled directly from the repo's web/ dir — one source
+      # of truth, no copies. xcodegen has no 'resources:' target field;
+      # files must live under 'sources:' with buildPhase: resources to
+      # land in the Copy Bundle Resources phase.
+      - path: ../web/index.html
+        buildPhase: resources
+      - path: ../web/bioluminescent-style.css
+        buildPhase: resources
+        type: file
+    info:
+      path: CosmicClock/Info.plist
+      properties:
+        CFBundleDisplayName: Cosmic Clock
+        CFBundleShortVersionString: "1.0.0"
+        CFBundleVersion: "1"
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations:
+          - en
+        LSApplicationCategoryType: public.app-category.utilities
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            UIWindowSceneSessionRoleApplication:
+              - UISceneConfigurationName: Default Configuration
+                UISceneDelegateClassName: "$(PRODUCT_MODULE_NAME).SceneDelegate"
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        # The page is permanently dark (#050505); pin a light status bar
+        # app-wide since a bar-hidden nav controller makes VC-based
+        # appearance unreliable.
+        UIViewControllerBasedStatusBarAppearance: false
+        UIStatusBarStyle: UIStatusBarStyleLightContent
+        ITSAppUsesNonExemptEncryption: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.lukesteuber.cosmicclock
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: YES
+        INFOPLIST_KEY_UIRequiresFullScreen: NO
+
+schemes:
+  CosmicClock:
+    build:
+      targets:
+        CosmicClock: all
+    run:
+      config: Debug
+    archive:
+      config: Release
