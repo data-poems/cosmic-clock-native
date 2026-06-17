@@ -31,13 +31,26 @@ targets:
     platform: iOS
     sources:
       - path: CosmicClock
-      # Web asset pulled directly from the repo's web/ dir — one source
+      # Web assets pulled directly from the repo's web/ dir — one source
       # of truth, no copies. xcodegen has no 'resources:' target field;
       # files must live under 'sources:' with buildPhase: resources to
-      # land in the Copy Bundle Resources phase.
+      # land in the Copy Bundle Resources phase. Copy Bundle Resources
+      # flattens, so the modular clock is kept flat in web/ (data.js,
+      # themes.js, app.js at the root) and index.html references them
+      # with flat relative paths.
       - path: ../web/index.html
         buildPhase: resources
+        type: file
       - path: ../web/bioluminescent-style.css
+        buildPhase: resources
+        type: file
+      - path: ../web/data.js
+        buildPhase: resources
+        type: file
+      - path: ../web/themes.js
+        buildPhase: resources
+        type: file
+      - path: ../web/app.js
         buildPhase: resources
         type: file
     info:
