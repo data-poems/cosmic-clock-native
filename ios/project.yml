@@ -10,7 +10,7 @@ options:
 
 settings:
   base:
-    DEVELOPMENT_TEAM: 596T7J7FB6
+    DEVELOPMENT_TEAM: ""
     SWIFT_VERSION: "5.9"
     ENABLE_BITCODE: NO
     CODE_SIGN_STYLE: Automatic

@@ -146,7 +146,7 @@ window.addEventListener('mousedown', (e) => {
 
 generateThumbnails();
 
-function loadCachedRingData(key, maxAgeMs) {
+function loadCachedRingData(key, maxAgeMs = Infinity) {
     try {
         const raw = localStorage.getItem(key);
         if (!raw) return null;
@@ -241,6 +241,11 @@ async function refreshAggregate() {
         saveCachedRingData(AGGREGATE_CACHE_KEY, payload);
         hydrateAggregatePayload(payload);
     } catch (err) {
+        const lastGood = loadCachedRingData(AGGREGATE_CACHE_KEY);
+        if (lastGood) {
+            hydrateAggregatePayload(lastGood);
+            return;
+        }
         ['weather', 'seismic', 'aurora', 'solar', 'asteroids'].forEach(k => {
             dynamicRingState[k].status = 'error';
             dynamicRingState[k].error = (err && err.message) || 'aggregate fetch failed';
@@ -421,11 +426,9 @@ function updateNowSummary(now, dayOfYear) {
     if (nm) nm.textContent = meta;
 }
 
-// ---- Cosmic summary: a plain-language "now" note written server-side by Claude.
-// The browser sends structured state (never a freeform prompt); the /cosmic-api
-// service builds the prompt, calls Haiku, and caches per half hour. We also cache
-// the result in localStorage for 30 minutes so a reload doesn't trigger another
-// call; a fresh note becomes available once the half-hour bucket rolls over.
+// ---- Cosmic summary: a plain-language "now" note generated server-side.
+// The browser sends structured state to /cosmic-api in the aggregate request.
+// The summary is also cached in localStorage for 30 minutes, keyed by half hour.
 // Fails soft: the clock is unaffected if the endpoint is unreachable.
 const SUMMARY_CACHE_PREFIX = 'cosmic-clock:summary:v2:';
 const SUMMARY_TTL_MS = 30 * 60 * 1000;  // 30 minutes
@@ -849,15 +852,8 @@ const playIcon = document.getElementById('playIcon');
 
 // Update play/pause icon based on state
 function updatePlayIcon() {
-    if (isPlaying) {
-        playIcon.classList.remove('fa-play');
-        playIcon.classList.add('fa-pause');
-        playPauseBtn.classList.add('active');
-    } else {
-        playIcon.classList.remove('fa-pause');
-        playIcon.classList.add('fa-play');
-        playPauseBtn.classList.remove('active');
-    }
+    playIcon.dataset.playing = String(isPlaying);
+    playPauseBtn.classList.toggle('active', isPlaying);
 }
 
 // Play/Pause button handler
@@ -1958,14 +1954,14 @@ const RING_INFO = {
     seasons:    'Spring, summer, autumn and winter',
     quarters:   'The four calendar quarters',
     zodiac:     'The twelve zodiac signs',
-    retrograde: 'When Mercury runs retrograde',
+    retrograde: 'Mercury retrograde windows for the 2026 edition',
     events:     '2026 milestones, from eclipses to holidays',
     weather:    'Your next 24 hours of weather (live)',
     seismic:    'Earthquakes over the past week (live)',
     aurora:     'Geomagnetic activity, the Kp index (live)',
     solar:      'Solar wind speed through today (live)',
     asteroids:  'Near-earth asteroids this week (live)',
-    world:      'Notable world and political events',
+    world:      'Notable world and political events in 2026',
 };
 
 const ringGuide = document.getElementById('ringGuide');

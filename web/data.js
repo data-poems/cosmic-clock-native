@@ -1,3 +1,4 @@
+// 2026 edition: event dates and Mercury retrograde windows are fixed to 2026.
 // Event type colors
 const eventColors = {
     meteor: '#a855f7',      // Purple
