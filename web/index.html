@@ -3,11 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Cosmic Clock 2026</title>
+    <title>Cosmic Clock: 2026 Edition</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Tenor+Sans&family=Montserrat:wght@200;300;400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="bioluminescent-style.css">
 </head>
 <body class="theme-bio">
@@ -23,22 +22,22 @@
         </div>
     </div>
 
-    <div class="theme-picker-toggle" id="themePickerToggle">
-        <i class="fa-solid fa-palette"></i>
+    <div class="theme-picker-toggle" id="themePickerToggle" title="Select theme" aria-label="Select theme">
+        <svg class="control-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8" cy="9" r="1"/><circle cx="14" cy="7" r="1"/><circle cx="17" cy="12" r="1"/><path d="M5 15h5l3 5"/></svg>
     </div>
 
-    <div class="export-button" id="exportButton" title="Export as PNG">
-        <i class="fa-solid fa-camera"></i>
+    <div class="export-button" id="exportButton" title="Export as PNG" aria-label="Export as PNG">
+        <svg class="control-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h5l2-3h4l2 3h5v13H3Z"/><circle cx="12" cy="13" r="4"/></svg>
     </div>
 
     <div class="live-rings-toggle" id="liveRingsToggle" title="Show or hide the live data rings" aria-label="Toggle live data rings" aria-pressed="true">
-        <i class="fa-solid fa-satellite-dish"></i>
+        <svg class="control-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6a14 14 0 0 0 14 14ZM11 13l7-7M15 3a6 6 0 0 1 6 6M15 7a2 2 0 0 1 2 2M8 19l-2 3h10"/></svg>
     </div>
 
     <div class="theme-picker-panel" id="themePickerPanel">
         <div class="theme-picker-header">
             <span>Select Theme</span>
-            <i class="fa-solid fa-xmark" id="closePicker"></i>
+            <svg class="control-icon" id="closePicker" viewBox="0 0 24 24" aria-label="Close theme picker"><path d="m5 5 14 14M19 5 5 19"/></svg>
         </div>
         <div class="theme-thumbnails" id="themeThumbnails">
             <!-- Thumbnails will be generated here -->
@@ -69,13 +68,14 @@
         </div>
     </div>
 
-    <a href="#" class="info-icon" id="infoIcon" title="What am I looking at?" aria-label="Open the ring guide"><i class="fa-solid fa-info"></i></a>
+    <a href="#" class="info-icon" id="infoIcon" title="What am I looking at?" aria-label="Open the ring guide"><svg class="control-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v8M9 19h6M9 11h3"/><circle cx="12" cy="6" r="1"/></svg></a>
 
     <div class="guide-overlay" id="ringGuide" hidden>
         <div class="guide-card" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
             <button class="guide-close" id="guideClose" aria-label="Close guide">&times;</button>
-            <h2 class="guide-title" id="guideTitle">Cosmic Clock</h2>
+            <h2 class="guide-title" id="guideTitle">Cosmic Clock: 2026 Edition</h2>
             <p class="guide-intro">Concentric rings show time at every scale, read from the center outward. Tap any ring to inspect it. Pinch to zoom.</p>
+            <p class="guide-intro">Event dates, Mercury retrograde windows, and time travel are fixed to 2026. Live mode uses the device clock; the static data is not updated for later years.</p>
             <ul class="guide-list" id="guideList"><!-- built from the rings, theme-aware --></ul>
             <div class="guide-foot">
                 <a href="https://lukesteuber.com" target="_blank" rel="noopener">lukesteuber.com</a>
@@ -85,16 +85,16 @@
     </div>
 
     <div class="time-travel-toggle" id="timeTravelToggle" title="Time travel" aria-label="Toggle time travel controls">
-        <i class="fa-solid fa-clock-rotate-left"></i>
+        <svg class="control-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l-4 3"/></svg>
     </div>
 
     <div class="time-travel-container" id="timeTravelContainer">
         <div class="time-travel-controls">
             <button class="time-travel-btn" id="playPause" title="Play/Pause">
-                <i class="fa-solid fa-play" id="playIcon"></i>
+                <svg class="control-icon" id="playIcon" data-playing="false" viewBox="0 0 24 24" aria-hidden="true"><path class="play-shape" d="m7 4 14 8-14 8Z"/><path class="pause-shape" d="M8 4v16M16 4v16"/></svg>
             </button>
             <button class="time-travel-btn" id="resetTime" title="Return to Live">
-                <i class="fa-solid fa-rotate-left"></i>
+                <svg class="control-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 9 0 1 1 1 8M3 3v7h7"/></svg>
             </button>
         </div>
         <div class="time-travel-label" id="timeTravelLabel">Live Mode</div>

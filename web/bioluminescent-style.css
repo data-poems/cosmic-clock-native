@@ -42,6 +42,20 @@ body {
 .key-item { display: flex; align-items: center; gap: 6px; font-size: 9px; opacity: 0.6; text-transform: uppercase; letter-spacing: 1px; }
 .key-dot { width: 5px; height: 5px; border-radius: 50%; }
 
+.control-icon {
+    width: 1em;
+    height: 1em;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+#playIcon[data-playing="false"] .pause-shape,
+#playIcon[data-playing="true"] .play-shape { display: none; }
+
 .info-icon {
     position: fixed;
     bottom: 30px;
@@ -111,7 +125,7 @@ canvas {
     opacity: 0.55;
     margin-top: 4px;
 }
-/* Plain-language "now" note written server-side by Claude; fades in once loaded. */
+/* Plain-language "now" note generated server-side; fades in once loaded. */
 .cosmic-summary {
     margin-top: 12px;
     max-width: 320px;
@@ -1444,13 +1458,13 @@ body.theme-terminal .year-progress {
     font-size: 18px;
 }
 
-.theme-picker-header i {
+.theme-picker-header #closePicker {
     cursor: pointer;
     opacity: 0.6;
     transition: opacity 0.2s;
 }
 
-.theme-picker-header i:hover {
+.theme-picker-header #closePicker:hover {
     opacity: 1;
 }
 
